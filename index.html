@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>자리 배치표</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ==========================================
+   [1] 환경 설정 (Reset & Variables)
+========================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:           #eef0f4;
+  --card:         #ffffff;
+  --accent:       #3b6ff0;
+  --accent-light: #e8eeff;
+  --text:         #1a1a2e;
+  --muted:        #8892a4;
+  --border:       #dde1ea;
+  --empty-bg:     #f7f8fb;
+  --x-bg:         #f0f1f4;
+  --locked-bg:    #fffbeb;
+  --locked-bdr:   #fbbf24;
+}
+
+/* ==========================================
+   [2] 전체 레이아웃
+========================================== */
+html, body {
+  height: 100%;
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.main { 
+  display: flex; 
+  flex: 1; 
+  overflow: hidden; 
+}
+
+/* ==========================================
+   [3] 상단 헤더 & 버튼 영역
+========================================== */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.app-header h1 { font-size: 16px; font-weight: 700; white-space: nowrap; }
+.btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
+
+button {
+  font-family: inherit; font-size: 12px; font-weight: 500;
+  padding: 7px 14px; border-radius: 7px; border: 1.5px solid transparent;
+  cursor: pointer; transition: opacity 0.15s, transform 0.1s;
+}
+button:active { transform: scale(0.96); }
+
+#btn-random { background: var(--accent); color: #fff; }
+#btn-unlock { background: #f59e0b; color: #fff; }
+#btn-reset  { background: var(--card); border-color: var(--border); color: var(--text); }
+#btn-print  { background: #111827; color: #fff; }
+button:hover { opacity: 0.85; }
+
+/* ==========================================
+   [4] 왼쪽 패널 (학생 목록 풀)
+========================================== */
+#name-pool {
+  width: 170px; flex-shrink: 0;
+  background: var(--card); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+}
+
+#pool-header { padding: 10px 12px 8px; border-bottom: 1px solid var(--border); }
+#pool-header h2 { font-size: 10px; font-weight: 700; color: var(--muted); }
+#pool-count { font-size: 11px; color: var(--accent); font-weight: 600; }
+#pool-hint  { font-size: 10px; color: var(--muted); margin-top: 3px; }
+
+#pool-dropzone { flex: 1; overflow-y: auto; transition: background 0.15s; }
+#pool-dropzone.drag-over { background: #fff0f0; outline: 2px dashed #f87171; outline-offset: -4px; }
+
+#name-chips { padding: 8px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; }
+.name-chip {
+  background: #fff; border: 1px solid var(--border); border-radius: 5px;
+  padding: 4px 7px; font-size: 12px; font-weight: 500; cursor: grab;
+  user-select: none; transition: 0.1s; white-space: nowrap;
+}
+.name-chip:hover { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+.name-chip.dragging { opacity: 0.25; }
+
+/* ==========================================
+   [5] 오른쪽 패널 (자리 배치표 - 크기 확대 적용)
+========================================== */
+#seat-area {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 10px; overflow: auto; gap: 8px;
+}
+#seat-wrapper { display: flex; flex-direction: column; align-items: stretch; }
+
+#seattable { border-collapse: collapse; background: #fff; border: 2.5px solid #333; }
+
+/* 복도 너비 확대 */
+td.aisle { width: 24px; border: none !important; background: transparent !important; }
+
+/* 좌석 크기 및 폰트 대폭 확대 */
+td.seat {
+  width: 100px; height: 60px; border: 1px solid #ccc;
+  text-align: center; vertical-align: middle; 
+  font-size: 17px; font-weight: 600; /* 시인성 강화 */
+  position: relative; transition: background 0.1s; cursor: pointer;
+}
+
+/* 셀 상태별 디자인 */
+td.seat-empty       { background: var(--empty-bg); }
+td.seat-empty:hover { background: #eef1ff; }
+td.seat-x           { background: var(--x-bg); color: #bbb; font-size: 14px; }
+td.seat-filled      { background: #fff; color: var(--text); cursor: grab; }
+td.seat-locked      { background: var(--locked-bg) !important; border-color: var(--locked-bdr) !important; }
+td.seat-drag-over   { background: var(--accent-light) !important; border-color: var(--accent) !important; outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.lock-icon { position: absolute; top: 4px; right: 5px; font-size: 10px; opacity: 0.45; pointer-events: none; }
+
+.chalkboard {
+  background: #fff; color: #222; text-align: center; padding: 12px;
+  font-size: 16px; font-weight: 700; letter-spacing: 10px;
+  border: 2.5px solid #333; border-top: 1px solid #ccc;
+}
+
+.screen-hint { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.9; }
+
+/* ==========================================
+   [6] 인쇄 / PDF 변환 최적화
+========================================== */
+@media print {
+  @page { size: A4 landscape; margin: 10mm; }
+
+  *, *::before, *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .app-header, #name-pool, .screen-hint { display: none !important; }
+
+  html, body, .main {
+    height: auto !important; width: 100% !important;
+    margin: 0 !important; padding: 0 !important;
+    background: #fff !important; display: block !important;
+    overflow: visible !important;
+  }
+
+  #seat-area {
+    display: block !important; width: 100% !important; padding: 0 !important;
+  }
+  #seat-wrapper { display: block !important; width: 100% !important; }
+
+  #seattable {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    border: 2px solid #000 !important;
+    margin-bottom: 20px !important;
+    table-layout: fixed !important; 
+  }
+  
+  td.seat, td.seat-locked {
+    height: 85px !important; 
+    width: 11% !important; 
+    font-size: 16pt !important;
+    font-weight: 600 !important;
+    border: 2px solid #000 !important; 
+    background-color: #fff !important; 
+    background: #fff !important;
+    color: #000 !important;
+    box-sizing: border-box !important;
+  }
+  
+  td.seat-x { font-size: 14pt !important; color: #999 !important; }
+  td.aisle { width: 4% !important; border: none !important; background: transparent !important; }
+  
+  .chalkboard { 
+    font-size: 1.5rem !important; padding: 15px !important; 
+    border: 2px solid #000 !important; border-top: 1px solid #000 !important; 
+  }
+  .lock-icon { display: none !important; } 
+}
+</style>
+</head>
+<body>
+
+<div class="app-header">
+  <h1>📋 자리 배치표</h1>
+  <div class="btn-group">
+    <button id="btn-random">🎲 랜덤 배치</button>
+    <button id="btn-unlock">🔓 잠금 전체 해제</button>
+    <button id="btn-reset">↺ 전체 초기화</button>
+    <button id="btn-print">🖨️ 인쇄 / PDF</button>
+  </div>
+</div>
+
+<div class="main">
+  <div id="name-pool">
+    <div id="pool-header">
+      <h2>학생 목록</h2>
+      <div id="pool-count"></div>
+      <div id="pool-hint">드래그 → 자리 고정 🔒</div>
+    </div>
+    <div id="pool-dropzone"><div id="name-chips"></div></div>
+  </div>
+
+  <div id="seat-area">
+    <div id="seat-wrapper">
+      <table id="seattable"><tbody id="seattbody"></tbody></table>
+      <div class="chalkboard">칠 판</div>
+    </div>
+    <div class="screen-hint">
+      <b>빈 칸 클릭</b> → x 토글 &nbsp;|&nbsp;
+      <b>이름 드래그 → 자리</b> = 고정 🔒 &nbsp;|&nbsp;
+      <b>🔒칸 → 왼쪽 풀</b> = 취소 &nbsp;|&nbsp;
+      <b>칸 ↔ 칸</b> = 교환
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+
+/* ==========================================
+   Module 1: 데이터
+========================================== */
+const Data = Object.freeze((() => {
+  const ALL_NAMES = [
+    '강병재','기찬','김규보','김명준','김민수','김민진',
+    '김수연','김은중','김인영','김장후','김정태','김태현',
+    '남서진','남은비','남윤서','박수민','박시윤','박재은',
+    '박진우','박태영','변유신','손정욱','송윤근','양자빈',
+    '양혜령','우태욱','윤종욱','이건오','이경현','이동우',
+    '이서형','이선빈','이상욱','이우진','이준서','이준형',
+    '이지연','이지우','이찬호','임석렬','장지환','정대한',
+    '정민영','정은채','정우진','정윤영','홍석범','홍수현',
+    '홍승민','홍지인','한영록'
+  ];
+
+  const ROWS = 7;
+  const COLS = 8;
+  const INIT_X = [[0,0],[0,1],[0,2],[0,6],[0,7]];
+  const COL_MAP = [0, 1, null, 2, 3, null, 4, 5, null, 6, 7];
+
+  return { ALL_NAMES, ROWS, COLS, INIT_X, COL_MAP };
+})());
+
+/* ==========================================
+   Module 2: 상태 관리 (완벽 랜덤 로직)
+========================================== */
+const State = (() => {
+  let grid = [];
+
+  function reset() {
+    grid = Array.from({ length: Data.ROWS }, () =>
+      Array.from({ length: Data.COLS }, () => ({ name: null, isX: false, locked: false }))
+    );
+    Data.INIT_X.forEach(([r, c]) => { grid[r][c].isX = true; });
+  }
+
+  function getCell(r, c) { return grid[r][c]; }
+  function patchCell(r, c, patch) { Object.assign(grid[r][c], patch); }
+
+  function unassignedNames() {
+    const assigned = new Set();
+    grid.forEach(row => row.forEach(c => c.name && assigned.add(c.name)));
+    return Data.ALL_NAMES.filter(n => !assigned.has(n));
+  }
+
+  function randomFill() {
+    grid.forEach(row => row.forEach(cell => {
+      if (!cell.isX && !cell.locked) cell.name = null;
+    }));
+
+    const unassigned = [...unassignedNames()];
+    
+    // Fisher-Yates Shuffle
+    for (let i = unassigned.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [unassigned[i], unassigned[j]] = [unassigned[j], unassigned[i]];
+    }
+    
+    const pool = unassigned;
+    let i = 0;
+    
+    for (let r = 0; r < Data.ROWS; r++) {
+      for (let c = 0; c < Data.COLS; c++) {
+        if (i >= pool.length) return;
+        const cell = grid[r][c];
+        if (!cell.isX && !cell.locked && !cell.name) {
+          cell.name = pool[i++];
+        }
+      }
+    }
+  }
+
+  function unlockAll() { grid.forEach(row => row.forEach(cell => cell.locked = false)); }
+
+  return { reset, getCell, patchCell, unassignedNames, randomFill, unlockAll };
+})();
+
+/* ==========================================
+   Module 3: 드래그 앤 드롭
+========================================== */
+const Drag = (() => {
+  let _data = null;
+  return {
+    set: d => { _data = d; },
+    get: () => _data,
+    clear: () => { _data = null; },
+    is: t => _data !== null && _data.type === t
+  };
+})();
+
+/* ==========================================
+   Module 4: UI 업데이트
+========================================== */
+const UI = (() => {
+  let _dropzoneReady = false;
+
+  function renderPool() {
+    const avail = State.unassignedNames();
+    document.getElementById('pool-count').textContent = `미배정 ${avail.length} / 전체 ${Data.ALL_NAMES.length}명`;
+    
+    const chips = document.getElementById('name-chips');
+    chips.innerHTML = '';
+
+    avail.forEach(name => {
+      const el = document.createElement('div');
+      el.className = 'name-chip';
+      el.textContent = name;
+      el.draggable = true;
+
+      el.addEventListener('dragstart', e => {
+        Drag.set({ type: 'pool', name });
+        setTimeout(() => el.classList.add('dragging'), 0);
+      });
+      el.addEventListener('dragend', () => {
+        el.classList.remove('dragging');
+        Drag.clear();
+      });
+      chips.appendChild(el);
+    });
+
+    if (!_dropzoneReady) {
+      const zone = document.getElementById('pool-dropzone');
+      zone.addEventListener('dragover', e => { if (Drag.is('seat')) e.preventDefault(); });
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        const d = Drag.get();
+        if (d && d.type === 'seat') {
+          State.patchCell(d.row, d.col, { name: null, locked: false });
+          Drag.clear();
+          renderAll();
+        }
+      });
+      _dropzoneReady = true;
+    }
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('seattbody');
+    tbody.innerHTML = '';
+
+    for (let r = 0; r < Data.ROWS; r++) {
+      const tr = document.createElement('tr');
+
+      Data.COL_MAP.forEach(sc => {
+        const td = document.createElement('td');
+
+        if (sc === null) {
+          td.className = 'aisle';
+          tr.appendChild(td);
+          return;
+        }
+
+        const cell = State.getCell(r, sc);
+        td.className = 'seat';
+
+        if (cell.isX) {
+          td.classList.add('seat-x');
+          td.textContent = 'x';
+          td.addEventListener('click', () => { State.patchCell(r, sc, { isX: false }); renderAll(); });
+        } 
+        else if (cell.name) {
+          td.classList.add('seat-filled');
+          if (cell.locked) {
+            td.classList.add('seat-locked');
+            td.innerHTML = `${cell.name}<span class="lock-icon">🔒</span>`;
+          } else {
+            td.textContent = cell.name;
+          }
+          
+          td.draggable = true;
+          td.addEventListener('dragstart', () => {
+            Drag.set({ type: 'seat', name: cell.name, row: r, col: sc });
+            setTimeout(() => td.style.opacity = '0.25', 0);
+          });
+          td.addEventListener('dragend', () => { td.style.opacity = ''; Drag.clear(); });
+          bindDropEvent(td, r, sc);
+        } 
+        else {
+          td.classList.add('seat-empty');
+          td.addEventListener('click', () => { State.patchCell(r, sc, { isX: true }); renderAll(); });
+          bindDropEvent(td, r, sc);
+        }
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    }
+  }
+
+  function bindDropEvent(td, r, c) {
+    td.addEventListener('dragover', e => e.preventDefault());
+    td.addEventListener('drop', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      const d = Drag.get();
+      if (!d || (d.type === 'seat' && d.row === r && d.col === c)) return;
+
+      const tgt = State.getCell(r, c);
+
+      if (d.type === 'pool') {
+        State.patchCell(r, c, { name: d.name, locked: true, isX: false });
+      } 
+      else {
+        const src = State.getCell(d.row, d.col);
+        const savedName = tgt.name;
+        State.patchCell(r, c, { name: src.name, locked: true });
+        State.patchCell(d.row, d.col, { name: savedName, locked: savedName ? true : false });
+      }
+      Drag.clear();
+      renderAll();
+    });
+  }
+
+  function renderAll() {
+    renderTable();
+    renderPool();
+  }
+
+  return { renderAll };
+})();
+
+/* ==========================================
+   Module 5: 초기화
+========================================== */
+(function initApp() {
+  document.getElementById('btn-random').addEventListener('click', () => { State.randomFill(); UI.renderAll(); });
+  document.getElementById('btn-unlock').addEventListener('click', () => { State.unlockAll(); UI.renderAll(); });
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    if (confirm('전체 초기화할까요?')) { State.reset(); UI.renderAll(); }
+  });
+  document.getElementById('btn-print').addEventListener('click', () => window.print());
+
+  State.reset();
+  UI.renderAll();
+})();
+</script>
+</body>
+</html>
