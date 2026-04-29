@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>자리 배치표</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<!-- docx.js CDN (브라우저용 Word 파일 생성 라이브러리) -->
+<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
 <style>
 /* ==========================================
    [1] 환경 설정 (Reset & Variables)
@@ -71,6 +73,7 @@ button:active { transform: scale(0.96); }
 #btn-unlock { background: #f59e0b; color: #fff; }
 #btn-reset  { background: var(--card); border-color: var(--border); color: var(--text); }
 #btn-print  { background: #111827; color: #fff; }
+#btn-word   { background: #2b579a; color: #fff; }
 button:hover { opacity: 0.85; }
 
 /* ==========================================
@@ -100,7 +103,7 @@ button:hover { opacity: 0.85; }
 .name-chip.dragging { opacity: 0.25; }
 
 /* ==========================================
-   [5] 오른쪽 패널 (자리 배치표 - 크기 확대 적용)
+   [5] 오른쪽 패널 (자리 배치표)
 ========================================== */
 #seat-area {
   flex: 1; display: flex; flex-direction: column;
@@ -111,18 +114,15 @@ button:hover { opacity: 0.85; }
 
 #seattable { border-collapse: collapse; background: #fff; border: 2.5px solid #333; }
 
-/* 복도 너비 확대 */
 td.aisle { width: 24px; border: none !important; background: transparent !important; }
 
-/* 좌석 크기 및 폰트 대폭 확대 */
 td.seat {
   width: 100px; height: 60px; border: 1px solid #ccc;
   text-align: center; vertical-align: middle; 
-  font-size: 17px; font-weight: 600; /* 시인성 강화 */
+  font-size: 17px; font-weight: 600;
   position: relative; transition: background 0.1s; cursor: pointer;
 }
 
-/* 셀 상태별 디자인 */
 td.seat-empty       { background: var(--empty-bg); }
 td.seat-empty:hover { background: #eef1ff; }
 td.seat-x           { background: var(--x-bg); color: #bbb; font-size: 14px; }
@@ -205,6 +205,7 @@ td.seat-drag-over   { background: var(--accent-light) !important; border-color: 
     <button id="btn-unlock">🔓 잠금 전체 해제</button>
     <button id="btn-reset">↺ 전체 초기화</button>
     <button id="btn-print">🖨️ 인쇄 / PDF</button>
+    <button id="btn-word">📄 Word 다운로드</button>
   </div>
 </div>
 
@@ -260,7 +261,7 @@ const Data = Object.freeze((() => {
 })());
 
 /* ==========================================
-   Module 2: 상태 관리 (완벽 랜덤 로직)
+   Module 2: 상태 관리
 ========================================== */
 const State = (() => {
   let grid = [];
@@ -287,22 +288,18 @@ const State = (() => {
     }));
 
     const unassigned = [...unassignedNames()];
-    
-    // Fisher-Yates Shuffle
     for (let i = unassigned.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [unassigned[i], unassigned[j]] = [unassigned[j], unassigned[i]];
     }
-    
-    const pool = unassigned;
+
     let i = 0;
-    
     for (let r = 0; r < Data.ROWS; r++) {
       for (let c = 0; c < Data.COLS; c++) {
-        if (i >= pool.length) return;
+        if (i >= unassigned.length) return;
         const cell = grid[r][c];
         if (!cell.isX && !cell.locked && !cell.name) {
-          cell.name = pool[i++];
+          cell.name = unassigned[i++];
         }
       }
     }
@@ -335,7 +332,7 @@ const UI = (() => {
   function renderPool() {
     const avail = State.unassignedNames();
     document.getElementById('pool-count').textContent = `미배정 ${avail.length} / 전체 ${Data.ALL_NAMES.length}명`;
-    
+
     const chips = document.getElementById('name-chips');
     chips.innerHTML = '';
 
@@ -395,8 +392,7 @@ const UI = (() => {
           td.classList.add('seat-x');
           td.textContent = 'x';
           td.addEventListener('click', () => { State.patchCell(r, sc, { isX: false }); renderAll(); });
-        } 
-        else if (cell.name) {
+        } else if (cell.name) {
           td.classList.add('seat-filled');
           if (cell.locked) {
             td.classList.add('seat-locked');
@@ -404,7 +400,7 @@ const UI = (() => {
           } else {
             td.textContent = cell.name;
           }
-          
+
           td.draggable = true;
           td.addEventListener('dragstart', () => {
             Drag.set({ type: 'seat', name: cell.name, row: r, col: sc });
@@ -412,8 +408,7 @@ const UI = (() => {
           });
           td.addEventListener('dragend', () => { td.style.opacity = ''; Drag.clear(); });
           bindDropEvent(td, r, sc);
-        } 
-        else {
+        } else {
           td.classList.add('seat-empty');
           td.addEventListener('click', () => { State.patchCell(r, sc, { isX: true }); renderAll(); });
           bindDropEvent(td, r, sc);
@@ -436,8 +431,7 @@ const UI = (() => {
 
       if (d.type === 'pool') {
         State.patchCell(r, c, { name: d.name, locked: true, isX: false });
-      } 
-      else {
+      } else {
         const src = State.getCell(d.row, d.col);
         const savedName = tgt.name;
         State.patchCell(r, c, { name: src.name, locked: true });
@@ -457,7 +451,167 @@ const UI = (() => {
 })();
 
 /* ==========================================
-   Module 5: 초기화
+   Module 5: Word 다운로드
+   A4 가로 기준 (297mm × 210mm)
+   DXA: 1440 = 1인치 / A4 긴변 = 16838, 단변 = 11906 DXA
+   여백 739 DXA(≈13mm) × 2 → 콘텐츠 너비 = 15360 DXA
+   좌석 8칸 × 1800 + 복도 3칸 × 320 = 14400 + 960 = 15360 ✓
+   콘텐츠 높이 = 11906 - 739×2 = 10428 DXA
+   좌석 7행 × 1100 + 칠판 700 = 8400 → 여유 2028 DXA ✓
+========================================== */
+async function downloadWordFile() {
+  if (typeof docx === 'undefined') {
+    alert('Word 라이브러리 로딩 중입니다. 잠시 후 다시 시도해주세요.');
+    return;
+  }
+
+  const {
+    Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell,
+    AlignmentType, PageOrientation, BorderStyle, WidthType, ShadingType, VerticalAlign
+  } = docx;
+
+  // ── 크기 상수 ──────────────────────────────────────────
+  const SEAT_W    = 1800;
+  const AISLE_W   = 320;
+  const CONTENT_W = Data.COL_MAP.reduce((sum, sc) => sum + (sc === null ? AISLE_W : SEAT_W), 0);
+  const ROW_H     = 1100;   // 행 높이: 7행 × 1100 = 7700 DXA
+  const CHALK_H   = 700;    // 칠판 행 높이
+  const MARGIN    = 739;    // 상하좌우 여백 ≈ 13mm
+  const COL_COUNT = Data.COL_MAP.length; // 11
+
+  const colWidths = Data.COL_MAP.map(sc => sc === null ? AISLE_W : SEAT_W);
+
+  // ── 테두리 스타일 ──────────────────────────────────────
+  const outerB = { style: BorderStyle.SINGLE, size: 12, color: "111111" };
+  const innerB = { style: BorderStyle.SINGLE, size:  4, color: "aaaaaa" };
+  const noB    = { style: BorderStyle.NIL,    size:  0, color: "ffffff" };
+
+  // ── 위치별 테두리 계산 ─────────────────────────────────
+  // 복도: 최상·최하 행에서만 상·하 외곽선 연결 → 직사각형 테두리 이어짐
+  // 좌석: 가장자리는 outerB, 내부는 innerB
+  function getBorders(r, ci, isAisle) {
+    const isTopRow    = r === 0;
+    const isBottomRow = r === Data.ROWS - 1;
+    const isLeftEdge  = ci === 0;
+    const isRightEdge = ci === COL_COUNT - 1;
+
+    if (isAisle) {
+      return {
+        top:    isTopRow    ? outerB : noB,
+        bottom: isBottomRow ? outerB : noB,
+        left:   noB,
+        right:  noB,
+      };
+    }
+    return {
+      top:    isTopRow    ? outerB : innerB,
+      bottom: isBottomRow ? outerB : innerB,
+      left:   isLeftEdge  ? outerB : innerB,
+      right:  isRightEdge ? outerB : innerB,
+    };
+  }
+
+  // ── 셀 생성 헬퍼 ──────────────────────────────────────
+  function makeCell(text, width, borders, isAisle, isX) {
+    const props = {
+      width: { size: width, type: WidthType.DXA },
+      borders,
+      verticalAlign: VerticalAlign.CENTER,
+      margins: { top: 60, bottom: 60, left: 80, right: 80 },
+      children: [new Paragraph({
+        alignment: AlignmentType.CENTER,
+        children: isAisle ? [] : [new TextRun({
+          text: text || '',
+          font: { name: 'Malgun Gothic', eastAsia: 'Malgun Gothic' },
+          size:  isX ? 20 : 28,
+          bold:  !isX,
+          color: isX ? '999999' : '1a1a2e',
+        })],
+      })],
+    };
+    // 복도: 연한 회색 배경으로 시각적 구분
+    if (isAisle) {
+      props.shading = { fill: 'eeeeee', type: ShadingType.CLEAR };
+    }
+    return new TableCell(props);
+  }
+
+  // ── 좌석 행 생성 ──────────────────────────────────────
+  const tableRows = [];
+  for (let r = 0; r < Data.ROWS; r++) {
+    const cells = Data.COL_MAP.map((sc, ci) => {
+      if (sc === null) return makeCell('', AISLE_W, getBorders(r, ci, true),  true,  false);
+      const cell = State.getCell(r, sc);
+      const text = cell.isX ? 'x' : (cell.name || '');
+      return makeCell(text, SEAT_W, getBorders(r, ci, false), false, cell.isX);
+    });
+    tableRows.push(new TableRow({
+      height: { value: ROW_H, rule: 'atLeast' },
+      children: cells,
+    }));
+  }
+
+  // ── 칠판 행 (전체 열 병합) ────────────────────────────
+  tableRows.push(new TableRow({
+    height: { value: CHALK_H, rule: 'atLeast' },
+    children: [
+      new TableCell({
+        columnSpan: COL_COUNT,
+        width: { size: CONTENT_W, type: WidthType.DXA },
+        borders: { top: innerB, bottom: outerB, left: outerB, right: outerB },
+        verticalAlign: VerticalAlign.CENTER,
+        margins: { top: 60, bottom: 60, left: 120, right: 120 },
+        children: [new Paragraph({
+          alignment: AlignmentType.CENTER,
+          children: [new TextRun({
+            text: '칠   판',
+            font: { name: 'Malgun Gothic', eastAsia: 'Malgun Gothic' },
+            size: 32,
+            bold: true,
+            color: '222222',
+          })],
+        })],
+      }),
+    ],
+  }));
+
+  // ── Document 생성 (A4 가로) ───────────────────────────
+  const doc = new Document({
+    sections: [{
+      properties: {
+        page: {
+          size: {
+            width:  11906,  // 단변 → docx-js 가 내부에서 swap
+            height: 16838,  // 장변
+            orientation: PageOrientation.LANDSCAPE,
+          },
+          margin: { top: MARGIN, right: MARGIN, bottom: MARGIN, left: MARGIN },
+        },
+      },
+      children: [
+        new Table({
+          width: { size: CONTENT_W, type: WidthType.DXA },
+          columnWidths: colWidths,
+          rows: tableRows,
+        }),
+      ],
+    }],
+  });
+
+  // ── Blob → 다운로드 ───────────────────────────────────
+  const blob = await Packer.toBlob(doc);
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = '자리배치표.docx';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ==========================================
+   Module 6: 초기화
 ========================================== */
 (function initApp() {
   document.getElementById('btn-random').addEventListener('click', () => { State.randomFill(); UI.renderAll(); });
@@ -466,6 +620,7 @@ const UI = (() => {
     if (confirm('전체 초기화할까요?')) { State.reset(); UI.renderAll(); }
   });
   document.getElementById('btn-print').addEventListener('click', () => window.print());
+  document.getElementById('btn-word').addEventListener('click', downloadWordFile);
 
   State.reset();
   UI.renderAll();
