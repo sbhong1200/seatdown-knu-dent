@@ -4,235 +4,290 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>자리 배치표</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <!-- docx.js CDN (브라우저용 Word 파일 생성 라이브러리) -->
-<script src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+<script defer src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
+<!-- PDF/print font: Noto Sans KR, subset of the original font.
+Copyright 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+https://scripts.sil.org/OFL
+
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded, 
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
+
+-->
 <style>
-/* ==========================================
-   [1] 환경 설정 (Reset & Variables)
-========================================== */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+@font-face { font-family: SeatPrint; font-style: normal; font-weight: 700; src: url(data:font/woff;base64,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) format("woff"); }
 
+*, *::before, *::after { box-sizing: border-box; }
 :root {
-  --bg:           #eef0f4;
-  --card:         #ffffff;
-  --accent:       #3b6ff0;
-  --accent-light: #e8eeff;
-  --text:         #1a1a2e;
-  --muted:        #8892a4;
-  --border:       #dde1ea;
-  --empty-bg:     #f7f8fb;
-  --x-bg:         #f0f1f4;
-  --locked-bg:    #fffbeb;
-  --locked-bdr:   #fbbf24;
+  --bg: #f5f6f7; --card: #fff; --text: #24272b; --muted: #72777e;
+  --border: #d8dce1; --accent: #315f95; --accent-light: #edf3f9;
+  --locked-bg: #fff8e8; --locked-bdr: #c6a661;
+}
+html, body { margin: 0; height: 100%; }
+body { display: flex; flex-direction: column; background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic", "Noto Sans CJK KR", sans-serif;
+  font-size: 13px; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; }
+.app-header { min-height: 70px; padding: 16px 26px; display: flex; align-items: center;
+  justify-content: space-between; gap: 20px; background: #fff; border-bottom: 1px solid var(--border); }
+.app-header h1 { font-size: 17px; font-weight: 650; letter-spacing: -.5px; margin: 0; white-space: nowrap; }
+.btn-group, .btn-set { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.btn-group { gap: 14px; }
+.btn-set + .btn-set { border-left: 1px solid var(--border); padding-left: 14px; }
+button { min-height: 34px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 3px;
+  background: #fff; cursor: pointer; white-space: nowrap; transition: background .12s, border-color .12s; }
+button:hover { background: #f1f3f5; border-color: #adb5bf; }
+button:active { background: #e8ecf0; }
+button:focus-visible, [draggable]:focus-visible, td:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: wait; }
+#btn-random { color: #fff; background: var(--accent); border-color: var(--accent); }
+#btn-random:hover { background: #274e7d; }
+.main { display: flex; flex: 1; min-height: 0; }
+#name-pool { width: 208px; flex-shrink: 0; background: #fff; border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; }
+#pool-header { padding: 22px 18px 16px; border-bottom: 1px solid #e8eaed; }
+#pool-header h2 { font-size: 13px; font-weight: 650; margin: 0 0 8px; }
+#pool-count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#pool-hint { color: var(--muted); font-size: 11px; margin-top: 12px; line-height: 1.6; }
+#pool-dropzone { flex: 1; min-height: 70px; overflow-y: auto; transition: background .12s; }
+#pool-dropzone.drag-over { background: var(--accent-light); outline: 1px dashed var(--accent); outline-offset: -5px; }
+#name-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; gap: 6px; padding: 16px 14px; }
+.name-chip { border: 1px solid var(--border); border-radius: 2px; padding: 7px 4px;
+  background: #fff; text-align: center; font-size: 12px; font-weight: 500; cursor: grab;
+  user-select: none; -webkit-user-select: none; white-space: nowrap; }
+.name-chip:hover { background: var(--accent-light); border-color: #8ba6c5; }
+.name-chip.dragging { opacity: .25; }
+.pool-empty { grid-column: 1 / -1; margin: 0; padding: 12px 0; color: var(--muted); font-size: 12px; line-height: 1.8; }
+#seat-area { flex: 1; min-width: 0; overflow: auto; padding: 30px 36px; }
+.workspace { width: min(100%, 960px); min-width: 700px; margin: 0 auto; }
+.workspace-header { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 16px; }
+.workspace-header h2 { font-size: 13px; font-weight: 600; margin: 0; }
+#seat-status { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#seat-wrapper { background: #fff; padding: 24px; border: 1px solid var(--border); }
+.print-heading { display: none; }
+#seattable { width: 100%; table-layout: fixed; border-collapse: collapse; }
+col.seat-col { width: 11%; } col.aisle-col { width: 4%; }
+td.aisle { border: 0; background: #fff; }
+td.seat { height: 62px; border: 1px solid #bec5cd; text-align: center; vertical-align: middle;
+  font-size: 16px; font-weight: 550; position: relative; cursor: pointer; }
+td.seat-empty { background: #fafbfc; }
+td.seat-empty:hover { background: var(--accent-light); }
+td.seat-x { color: #a6acb4; font-size: 14px; font-weight: 400; background: #f1f3f5; }
+td.seat-filled { background: #fff; cursor: grab; }
+td.seat-locked { background: var(--locked-bg); }
+.lock-icon { position: absolute; top: 5px; right: 6px; width: 8px; height: 7px;
+  border: 1px solid #9c7c36; border-radius: 1px; pointer-events: none; }
+.lock-icon::before { content: ''; position: absolute; width: 5px; height: 5px; border: 1px solid #9c7c36;
+  border-bottom: 0; border-radius: 3px 3px 0 0; top: -5px; left: .5px; }
+td.seat-drag-over { background: var(--accent-light); outline: 2px solid var(--accent); outline-offset: -2px; }
+.chalkboard { margin-top: 18px; padding: 10px; border: 1px solid #9fa8b3; background: #f6f7f8;
+  text-align: center; color: #4b535e; font-size: 13px; font-weight: 600; letter-spacing: 4px; }
+.workspace-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px;
+  color: var(--muted); font-size: 11px; line-height: 1.8; }
+.legend { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.legend::before { content: ''; width: 9px; height: 9px; border: 1px solid #ccb675; background: var(--locked-bg); }
+.screen-hint { margin: 0; }
+.statusbar { display: flex; justify-content: space-between; gap: 16px; padding: 9px 26px;
+  border-top: 1px solid var(--border); background: #fff; color: var(--muted); font-size: 11px; line-height: 1.6; }
+#notification { position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%); z-index: 10;
+  max-width: calc(100vw - 32px); padding: 12px 18px; border: 1px solid #444d59; border-radius: 3px;
+  background: #303842; color: #fff; line-height: 1.6; font-size: 12px; }
+#notification[hidden] { display: none; }
+@media (max-width: 1100px) {
+  .app-header { align-items: flex-start; flex-wrap: wrap; gap: 14px; padding: 16px 20px; }
+  #seat-area { padding: 24px; }
+  #name-pool { width: 180px; }
+}
+@media (max-width: 640px) {
+  html, body { height: auto; min-height: 100%; }
+  .app-header { padding: 16px; }
+  .btn-group { gap: 8px; } .btn-set + .btn-set { padding-left: 0; border: 0; }
+  button { padding: 7px 10px; }
+  .main { flex-direction: column; }
+  #name-pool { width: 100%; border-right: 0; border-bottom: 1px solid var(--border); }
+  #pool-header { padding: 14px 16px; } #pool-hint { margin-top: 6px; }
+  #name-chips { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 12px 16px; }
+  #pool-dropzone { max-height: 180px; }
+  #seat-area { flex: none; padding: 20px 16px; }
+  .statusbar { padding: 9px 16px; }
+  .statusbar span:last-child { display: none; }
 }
 
-/* ==========================================
-   [2] 전체 레이아웃
-========================================== */
-html, body {
-  height: 100%;
-  font-family: 'Noto Sans KR', sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
+.print-board { display: none; }
+.pdf-export-sheet { position: absolute; left: -20000px; top: 0; width: 277mm; visibility: hidden; background: #fff; }
 
-.main { 
-  display: flex; 
-  flex: 1; 
-  overflow: hidden; 
-}
+.pdf-export-sheet { font-family: SeatPrint, sans-serif; font-size: 16px; line-height: normal; color: #1a1a2e; }
+.pdf-export-sheet * { box-sizing: border-box; padding: 0; margin: 0; }
+.pdf-export-sheet table { width: 100%; table-layout: fixed; border-collapse: collapse; border: 2px solid #000; margin-bottom: 20px; }
+.pdf-export-sheet td.seat { height: 85px; width: 11%; font-family: SeatPrint, sans-serif; font-size: 16pt; font-weight: 600;
+  text-align: center; vertical-align: middle; border: 2px solid #000; background: #fff; color: #000; opacity: 1; }
+.pdf-export-sheet td.seat-x { font-size: 14pt; color: #999; }
+.pdf-export-sheet td.aisle { width: 4%; border: 0; background: transparent; }
+.pdf-export-sheet .chalkboard { height: auto; margin: 0; border: 2px solid #000; border-top: 1px solid #000; padding: 15px; background: #fff;
+  font-family: SeatPrint, sans-serif; font-size: 24px; font-weight: 700; line-height: normal; letter-spacing: 10px; color: #222; text-align: center; }
+.pdf-export-sheet .lock-icon, .pdf-export-sheet .screen-board { display: none; }
+.pdf-export-sheet .print-board { display: inline; }
 
-/* ==========================================
-   [3] 상단 헤더 & 버튼 영역
-========================================== */
-.app-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 20px;
-  background: var(--card);
-  border-bottom: 1px solid var(--border);
-  flex-shrink: 0;
-}
-
-.app-header h1 { font-size: 16px; font-weight: 700; white-space: nowrap; }
-.btn-group { display: flex; gap: 6px; flex-wrap: wrap; }
-
-button {
-  font-family: inherit; font-size: 12px; font-weight: 500;
-  padding: 7px 14px; border-radius: 7px; border: 1.5px solid transparent;
-  cursor: pointer; transition: opacity 0.15s, transform 0.1s;
-}
-button:active { transform: scale(0.96); }
-
-#btn-random { background: var(--accent); color: #fff; }
-#btn-unlock { background: #f59e0b; color: #fff; }
-#btn-reset  { background: var(--card); border-color: var(--border); color: var(--text); }
-#btn-print  { background: #111827; color: #fff; }
-#btn-word   { background: #2b579a; color: #fff; }
-button:hover { opacity: 0.85; }
-
-/* ==========================================
-   [4] 왼쪽 패널 (학생 목록 풀)
-========================================== */
-#name-pool {
-  width: 170px; flex-shrink: 0;
-  background: var(--card); border-right: 1px solid var(--border);
-  display: flex; flex-direction: column;
-}
-
-#pool-header { padding: 10px 12px 8px; border-bottom: 1px solid var(--border); }
-#pool-header h2 { font-size: 10px; font-weight: 700; color: var(--muted); }
-#pool-count { font-size: 11px; color: var(--accent); font-weight: 600; }
-#pool-hint  { font-size: 10px; color: var(--muted); margin-top: 3px; }
-
-#pool-dropzone { flex: 1; overflow-y: auto; transition: background 0.15s; }
-#pool-dropzone.drag-over { background: #fff0f0; outline: 2px dashed #f87171; outline-offset: -4px; }
-
-#name-chips { padding: 8px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px; }
-.name-chip {
-  background: #fff; border: 1px solid var(--border); border-radius: 5px;
-  padding: 4px 7px; font-size: 12px; font-weight: 500; cursor: grab;
-  user-select: none; transition: 0.1s; white-space: nowrap;
-}
-.name-chip:hover { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
-.name-chip.dragging { opacity: 0.25; }
-
-/* ==========================================
-   [5] 오른쪽 패널 (자리 배치표)
-========================================== */
-#seat-area {
-  flex: 1; display: flex; flex-direction: column;
-  align-items: center; justify-content: center;
-  padding: 10px; overflow: auto; gap: 8px;
-}
-#seat-wrapper { display: flex; flex-direction: column; align-items: stretch; }
-
-#seattable { border-collapse: collapse; background: #fff; border: 2.5px solid #333; }
-
-td.aisle { width: 24px; border: none !important; background: transparent !important; }
-
-td.seat {
-  width: 100px; height: 60px; border: 1px solid #ccc;
-  text-align: center; vertical-align: middle; 
-  font-size: 17px; font-weight: 600;
-  position: relative; transition: background 0.1s; cursor: pointer;
-}
-
-td.seat-empty       { background: var(--empty-bg); }
-td.seat-empty:hover { background: #eef1ff; }
-td.seat-x           { background: var(--x-bg); color: #bbb; font-size: 14px; }
-td.seat-filled      { background: #fff; color: var(--text); cursor: grab; }
-td.seat-locked      { background: var(--locked-bg) !important; border-color: var(--locked-bdr) !important; }
-td.seat-drag-over   { background: var(--accent-light) !important; border-color: var(--accent) !important; outline: 2px solid var(--accent); outline-offset: -2px; }
-
-.lock-icon { position: absolute; top: 4px; right: 5px; font-size: 10px; opacity: 0.45; pointer-events: none; }
-
-.chalkboard {
-  background: #fff; color: #222; text-align: center; padding: 12px;
-  font-size: 16px; font-weight: 700; letter-spacing: 10px;
-  border: 2.5px solid #333; border-top: 1px solid #ccc;
-}
-
-.screen-hint { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.9; }
-
-/* ==========================================
-   [6] 인쇄 / PDF 변환 최적화
-========================================== */
+@page { size: A4 landscape; margin: 10mm; }
 @media print {
-  @page { size: A4 landscape; margin: 10mm; }
+  *, *::before, *::after { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  .app-header, #name-pool, .workspace-header, .workspace-footer, .statusbar, #notification, .pdf-export-sheet { display: none !important; }
+  html, body, .main, #seat-area, .workspace, #seat-wrapper {
+    display: block !important; width: 100% !important; min-width: 0 !important; max-width: none !important;
+    height: auto !important; min-height: 0 !important; max-height: none !important; overflow: visible !important;
+    padding: 0 !important; margin: 0 !important; background: #fff !important; border: 0 !important;
+  }
+  #seat-wrapper, tr { break-inside: avoid; page-break-inside: avoid; }
 
-  *, *::before, *::after {
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-  }
+#seat-wrapper { font-family: SeatPrint, sans-serif; font-size: 16px; line-height: normal; color: #1a1a2e; }
+#seat-wrapper * { box-sizing: border-box; padding: 0; margin: 0; }
+#seat-wrapper table { width: 100%; table-layout: fixed; border-collapse: collapse; border: 2px solid #000; margin-bottom: 20px; }
+#seat-wrapper td.seat { height: 85px; width: 11%; font-family: SeatPrint, sans-serif; font-size: 16pt; font-weight: 600;
+  text-align: center; vertical-align: middle; border: 2px solid #000; background: #fff; color: #000; opacity: 1; }
+#seat-wrapper td.seat-x { font-size: 14pt; color: #999; }
+#seat-wrapper td.aisle { width: 4%; border: 0; background: transparent; }
+#seat-wrapper .chalkboard { height: auto; margin: 0; border: 2px solid #000; border-top: 1px solid #000; padding: 15px; background: #fff;
+  font-family: SeatPrint, sans-serif; font-size: 24px; font-weight: 700; line-height: normal; letter-spacing: 10px; color: #222; text-align: center; }
+#seat-wrapper .lock-icon, #seat-wrapper .screen-board { display: none; }
+#seat-wrapper .print-board { display: inline; }
 
-  .app-header, #name-pool, .screen-hint { display: none !important; }
-
-  html, body, .main {
-    height: auto !important; width: 100% !important;
-    margin: 0 !important; padding: 0 !important;
-    background: #fff !important; display: block !important;
-    overflow: visible !important;
-  }
-
-  #seat-area {
-    display: block !important; width: 100% !important; padding: 0 !important;
-  }
-  #seat-wrapper { display: block !important; width: 100% !important; }
-
-  #seattable {
-    width: 100% !important;
-    border-collapse: collapse !important;
-    border: 2px solid #000 !important;
-    margin-bottom: 20px !important;
-    table-layout: fixed !important; 
-  }
-  
-  td.seat, td.seat-locked {
-    height: 85px !important; 
-    width: 11% !important; 
-    font-size: 16pt !important;
-    font-weight: 600 !important;
-    border: 2px solid #000 !important; 
-    background-color: #fff !important; 
-    background: #fff !important;
-    color: #000 !important;
-    box-sizing: border-box !important;
-  }
-  
-  td.seat-x { font-size: 14pt !important; color: #999 !important; }
-  td.aisle { width: 4% !important; border: none !important; background: transparent !important; }
-  
-  .chalkboard { 
-    font-size: 1.5rem !important; padding: 15px !important; 
-    border: 2px solid #000 !important; border-top: 1px solid #000 !important; 
-  }
-  .lock-icon { display: none !important; } 
 }
+
 </style>
 </head>
 <body>
 
-<div class="app-header">
-  <h1>📋 자리 배치표</h1>
+<header class="app-header">
+  <h1>자리 배치표</h1>
   <div class="btn-group">
-    <button id="btn-random">🎲 랜덤 배치</button>
-    <button id="btn-unlock">🔓 잠금 전체 해제</button>
-    <button id="btn-reset">↺ 전체 초기화</button>
-    <button id="btn-print">🖨️ 인쇄 / PDF</button>
-    <button id="btn-word">📄 Word 다운로드</button>
+    <div class="btn-set" role="group" aria-label="배치 편집">
+      <button id="btn-random">랜덤 배치</button>
+      <button id="btn-unlock">고정 해제</button>
+      <button id="btn-reset">초기화</button>
+    </div>
+    <div class="btn-set" role="group" aria-label="저장 및 인쇄">
+      <button id="btn-pdf">PDF 저장</button>
+      <button id="btn-print">인쇄</button>
+      <button id="btn-word">Word</button>
+    </div>
   </div>
-</div>
-
-<div class="main">
-  <div id="name-pool">
+</header>
+<main class="main">
+  <aside id="name-pool" aria-label="미배정 학생">
     <div id="pool-header">
-      <h2>학생 목록</h2>
-      <div id="pool-count"></div>
-      <div id="pool-hint">드래그 → 자리 고정 🔒</div>
+      <h2>학생 명단</h2>
+      <div id="pool-count" aria-live="polite"></div>
+      <div id="pool-hint">이름을 자리로 끌어 고정합니다.<br>명단으로 돌려놓으면 배정이 풀립니다.</div>
     </div>
     <div id="pool-dropzone"><div id="name-chips"></div></div>
-  </div>
-
-  <div id="seat-area">
-    <div id="seat-wrapper">
-      <table id="seattable"><tbody id="seattbody"></tbody></table>
-      <div class="chalkboard">칠 판</div>
+  </aside>
+  <section id="seat-area" aria-label="좌석 편집">
+    <div class="workspace">
+      <div class="workspace-header">
+        <h2>강의실 좌석</h2>
+        <span id="seat-status" aria-live="polite"></span>
+      </div>
+      <div id="seat-wrapper">
+        <table id="seattable" aria-label="7행 8열 자리 배치표"><colgroup id="seat-columns"></colgroup><tbody id="seattbody"></tbody></table>
+        <div class="chalkboard"><span class="screen-board">칠판</span><span class="print-board">칠 판</span></div>
+      </div>
+      <div class="workspace-footer">
+        <p class="screen-hint">빈자리 클릭: 사용 제외 · 이름을 끌어 이동: 고정 · 자리끼리 이동: 교환</p>
+        <span class="legend">고정된 자리</span>
+      </div>
     </div>
-    <div class="screen-hint">
-      <b>빈 칸 클릭</b> → x 토글 &nbsp;|&nbsp;
-      <b>이름 드래그 → 자리</b> = 고정 🔒 &nbsp;|&nbsp;
-      <b>🔒칸 → 왼쪽 풀</b> = 취소 &nbsp;|&nbsp;
-      <b>칸 ↔ 칸</b> = 교환
-    </div>
-  </div>
-</div>
-
+  </section>
+</main>
+<footer class="statusbar"><span>A4 가로 · 7행 × 8열</span><span>고정된 자리는 랜덤 배치 시 유지됩니다.</span></footer>
+<div id="notification" role="status" aria-live="polite" hidden></div>
 <script>
 'use strict';
 
@@ -343,21 +398,43 @@ const UI = (() => {
       el.draggable = true;
 
       el.addEventListener('dragstart', e => {
+        e.dataTransfer.setData('text/plain', name);
+        e.dataTransfer.effectAllowed = 'move';
         Drag.set({ type: 'pool', name });
         setTimeout(() => el.classList.add('dragging'), 0);
       });
       el.addEventListener('dragend', () => {
         el.classList.remove('dragging');
         Drag.clear();
+        clearDragStyles();
       });
       chips.appendChild(el);
     });
 
+    if (!avail.length) {
+      const empty = document.createElement('p');
+      empty.className = 'pool-empty';
+      empty.textContent = '모든 학생이 배정되었습니다.';
+      chips.appendChild(empty);
+    }
+    let assigned = 0, locked = 0, excluded = 0;
+    for (let r = 0; r < Data.ROWS; r++) for (let c = 0; c < Data.COLS; c++) {
+      const cell = State.getCell(r, c);
+      if (cell.name) assigned++;
+      if (cell.locked) locked++;
+      if (cell.isX) excluded++;
+    }
+    document.getElementById('seat-status').textContent = `배정 ${assigned}명 · 고정 ${locked}석 · 제외 ${excluded}석`;
+
     if (!_dropzoneReady) {
       const zone = document.getElementById('pool-dropzone');
-      zone.addEventListener('dragover', e => { if (Drag.is('seat')) e.preventDefault(); });
+      zone.addEventListener('dragover', e => {
+        if (Drag.is('seat')) { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; zone.classList.add('drag-over'); }
+      });
+      zone.addEventListener('dragleave', e => { if (!zone.contains(e.relatedTarget)) zone.classList.remove('drag-over'); });
       zone.addEventListener('drop', e => {
         e.preventDefault();
+        clearDragStyles();
         const d = Drag.get();
         if (d && d.type === 'seat') {
           State.patchCell(d.row, d.col, { name: null, locked: false });
@@ -396,22 +473,33 @@ const UI = (() => {
           td.classList.add('seat-filled');
           if (cell.locked) {
             td.classList.add('seat-locked');
-            td.innerHTML = `${cell.name}<span class="lock-icon">🔒</span>`;
+            td.innerHTML = `${cell.name}<span class="lock-icon" aria-hidden="true"></span>`;
           } else {
             td.textContent = cell.name;
           }
 
           td.draggable = true;
-          td.addEventListener('dragstart', () => {
+          td.addEventListener('dragstart', e => {
+            e.dataTransfer.setData('text/plain', cell.name);
+            e.dataTransfer.effectAllowed = 'move';
             Drag.set({ type: 'seat', name: cell.name, row: r, col: sc });
             setTimeout(() => td.style.opacity = '0.25', 0);
           });
-          td.addEventListener('dragend', () => { td.style.opacity = ''; Drag.clear(); });
+          td.addEventListener('dragend', () => { td.style.opacity = ''; Drag.clear(); clearDragStyles(); });
           bindDropEvent(td, r, sc);
         } else {
           td.classList.add('seat-empty');
           td.addEventListener('click', () => { State.patchCell(r, sc, { isX: true }); renderAll(); });
           bindDropEvent(td, r, sc);
+        }
+        td.title = cell.name ? `${cell.name}${cell.locked ? ' · 고정' : ''} · 끌어서 이동` : (cell.isX ? '사용 제외 · 클릭하여 복원' : '빈자리 · 클릭하여 사용 제외');
+        if (!cell.name) {
+          td.tabIndex = 0;
+          td.setAttribute('role', 'button');
+          td.setAttribute('aria-label', `${r + 1}행 ${sc + 1}열 · ${cell.isX ? '사용 제외, 활성화' : '빈자리, 사용 제외'}`);
+          td.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); td.click(); document.querySelectorAll('#seattbody tr')[r].children[Data.COL_MAP.indexOf(sc)].focus(); }
+          });
         }
         tr.appendChild(td);
       });
@@ -420,10 +508,15 @@ const UI = (() => {
   }
 
   function bindDropEvent(td, r, c) {
-    td.addEventListener('dragover', e => e.preventDefault());
+    td.addEventListener('dragover', e => {
+      if (!Drag.get()) return;
+      e.preventDefault(); e.dataTransfer.dropEffect = 'move'; td.classList.add('seat-drag-over');
+    });
+    td.addEventListener('dragleave', e => { if (!td.contains(e.relatedTarget)) td.classList.remove('seat-drag-over'); });
     td.addEventListener('drop', e => {
       e.preventDefault();
       e.stopPropagation();
+      clearDragStyles();
       const d = Drag.get();
       if (!d || (d.type === 'seat' && d.row === r && d.col === c)) return;
 
@@ -461,8 +554,7 @@ const UI = (() => {
 ========================================== */
 async function downloadWordFile() {
   if (typeof docx === 'undefined') {
-    alert('Word 라이브러리 로딩 중입니다. 잠시 후 다시 시도해주세요.');
-    return;
+    throw new Error('Word 저장에는 인터넷 연결이 필요합니다. 연결 후 파일을 다시 열어주세요. PDF 저장은 오프라인에서도 가능합니다.');
   }
 
   const {
@@ -579,6 +671,7 @@ async function downloadWordFile() {
   const doc = new Document({
     sections: [{
       properties: {
+        verticalAlign: VerticalAlign.CENTER,
         page: {
           size: {
             width:  11906,  // 단변 → docx-js 가 내부에서 swap
@@ -600,28 +693,242 @@ async function downloadWordFile() {
 
   // ── Blob → 다운로드 ───────────────────────────────────
   const blob = await Packer.toBlob(doc);
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement('a');
-  a.href     = url;
-  a.download = '자리배치표.docx';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, '자리배치표.docx');
 }
 
-/* ==========================================
-   Module 6: 초기화
-========================================== */
+/* 내보내기: 화면 캡처 대신 현재 좌석 데이터로 A4 한 장을 그립니다.
+   시스템 한글 글꼴을 이미지에 포함해 PDF 뷰어의 글꼴 대체를 방지합니다. */
+function clearDragStyles() {
+  document.querySelectorAll('.seat-drag-over, .drag-over').forEach(el => el.classList.remove('seat-drag-over', 'drag-over'));
+}
+
+let noticeTimer;
+function notify(message) {
+  const el = document.getElementById('notification');
+  clearTimeout(noticeTimer);
+  el.textContent = message;
+  el.hidden = false;
+  noticeTimer = setTimeout(() => { el.hidden = true; }, 6500);
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  // Safari가 파일을 읽을 시간을 확보한 뒤 정리합니다.
+  setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 60000);
+}
+
+async function downloadPdfFile() {
+  // 원본 HTML의 인쇄 스타일을 그대로 사용해 좌석과 칠판만 출력합니다.
+  await document.fonts.load('600 16pt SeatPrint', Data.ALL_NAMES.join('') + 'x칠 판');
+  const sheet = document.createElement('div');
+  sheet.className = 'pdf-export-sheet';
+  sheet.setAttribute('aria-hidden', 'true');
+  sheet.appendChild(document.getElementById('seattable').cloneNode(true));
+  const board = document.createElement('div');
+  board.className = 'chalkboard';
+  board.textContent = '칠 판';
+  sheet.appendChild(board);
+  sheet.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+  sheet.querySelectorAll('.lock-icon').forEach(el => el.remove());
+  sheet.querySelectorAll('[tabindex]').forEach(el => el.removeAttribute('tabindex'));
+  document.body.appendChild(sheet);
+
+  const pageW = 841.89, pageH = 595.28, scale = 3;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(pageW * scale);
+  canvas.height = Math.round(pageH * scale);
+  try {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('PDF를 만들 수 없습니다. 인쇄 버튼에서 PDF로 저장해주세요.');
+    ctx.scale(scale, scale);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, pageW, pageH);
+    // 10mm 여백, CSS px → PDF point (96px = 72pt).
+    ctx.translate(10 * 72 / 25.4, 10 * 72 / 25.4);
+    ctx.scale(.75, .75);
+    const origin = sheet.getBoundingClientRect();
+    const relative = el => {
+      const r = el.getBoundingClientRect();
+      return { x: r.left - origin.left, y: r.top - origin.top, w: r.width, h: r.height };
+    };
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = '#000000';
+    sheet.querySelectorAll('td.seat').forEach(cell => {
+      const r = relative(cell);
+      ctx.strokeRect(r.x, r.y, r.w, r.h);
+    });
+    const tableRect = relative(sheet.querySelector('table'));
+    ctx.strokeRect(tableRect.x + 1, tableRect.y + 1, tableRect.w - 2, tableRect.h - 2);
+    const boardRect = relative(board);
+    ctx.beginPath();
+    ctx.moveTo(boardRect.x + 1, boardRect.y + .5);
+    ctx.lineTo(boardRect.x + 1, boardRect.y + boardRect.h - 1);
+    ctx.lineTo(boardRect.x + boardRect.w - 1, boardRect.y + boardRect.h - 1);
+    ctx.lineTo(boardRect.x + boardRect.w - 1, boardRect.y + .5);
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(boardRect.x, boardRect.y + .5);
+    ctx.lineTo(boardRect.x + boardRect.w, boardRect.y + .5); ctx.stroke();
+    // DOMで測った文字位置を使い、原本の行高・字間・中央揃えを揃えます。
+    function drawText(el, spaced = false) {
+      const node = el.firstChild;
+      if (!node || node.nodeType !== Node.TEXT_NODE || !node.textContent) return;
+      const style = getComputedStyle(el);
+      ctx.font = `${style.fontWeight} ${style.fontSize} SeatPrint, sans-serif`;
+      ctx.fillStyle = style.color;
+      ctx.textBaseline = 'alphabetic';
+      ctx.textAlign = 'left';
+      const text = node.textContent;
+      const range = document.createRange();
+      function draw(start, end) {
+        range.setStart(node, start); range.setEnd(node, end);
+        const r = range.getBoundingClientRect();
+        const part = text.slice(start, end);
+        const descent = ctx.measureText(part).fontBoundingBoxDescent;
+        ctx.fillText(part, r.left - origin.left, r.bottom - origin.top - descent);
+      }
+      if (spaced) { for (let i = 0; i < text.length; i++) draw(i, i + 1); }
+      else draw(0, text.length);
+      range.detach();
+    }
+    sheet.querySelectorAll('td.seat').forEach(cell => drawText(cell));
+    drawText(board, true);
+  } finally { sheet.remove(); }
+
+  // 작은 단일 페이지 PDF 작성기. 외부 CDN이나 별도 한글 폰트가 필요 없습니다.
+  const base64 = canvas.toDataURL('image/jpeg', .98).split(',')[1];
+  const raw = atob(base64);
+  const jpeg = Uint8Array.from(raw, char => char.charCodeAt(0));
+  const encoder = new TextEncoder();
+  const parts = [], offsets = [0];
+  let length = 0;
+  function add(value) {
+    const bytes = typeof value === 'string' ? encoder.encode(value) : value;
+    parts.push(bytes); length += bytes.length;
+  }
+  function object(number, body, stream) {
+    offsets[number] = length;
+    add(`${number} 0 obj\n${body}\n`);
+    if (stream !== undefined) { add('stream\n'); add(stream); add('\nendstream\n'); }
+    add('endobj\n');
+  }
+  add('%PDF-1.4\n');
+  object(1, '<< /Type /Catalog /Pages 2 0 R >>');
+  object(2, '<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  object(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  object(4, `<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>`, jpeg);
+  const commands = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`;
+  object(5, `<< /Length ${encoder.encode(commands).length} >>`, commands);
+  const xref = length;
+  add('xref\n0 6\n0000000000 65535 f \n');
+  for (let i = 1; i <= 5; i++) add(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+  add(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  const blob = new Blob(parts, { type: 'application/pdf' });
+  canvas.width = 0; canvas.height = 0;
+  downloadBlob(blob, '자리배치표.pdf');
+}
+
+// 최종 배치는 기존 방식으로 한 번만 정하고, 중간 화면만 섞어 보여줍니다.
+const Shuffle = (() => {
+  let active = false, timer = null, started = 0, step = 0;
+  let cells = [], names = [];
+  const duration = 2000, steps = 14;
+  const button = document.getElementById('btn-random');
+  const controls = [...document.querySelectorAll('.app-header button')];
+  const main = document.querySelector('.main');
+
+  function finish() {
+    if (!active) return;
+    clearTimeout(timer);
+    active = false;
+    UI.renderAll();
+    main.inert = false;
+    controls.forEach(el => { el.disabled = el.dataset.exporting === 'true'; });
+    button.textContent = '랜덤 배치';
+    document.getElementById('seat-area').removeAttribute('aria-busy');
+    const remaining = State.unassignedNames().length;
+    if (remaining) notify(`사용 가능한 자리가 부족해 ${remaining}명이 미배정 상태입니다. x 표시를 클릭해 자리를 늘려주세요.`);
+    cells = []; names = [];
+  }
+
+  function preview() {
+    const mixed = [...names];
+    for (let i = mixed.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [mixed[i], mixed[j]] = [mixed[j], mixed[i]];
+    }
+    cells.forEach((el, i) => { el.textContent = mixed[i] || ''; });
+  }
+
+  function tick() {
+    if (!active) return;
+    if (step >= steps || performance.now() - started >= duration) { finish(); return; }
+    preview();
+    // 이름이 바뀌는 간격을 점점 늘려 약 2초 뒤에 멈춥니다.
+    step++;
+    const nextAt = duration * (Math.pow(1.22, step) - 1) / (Math.pow(1.22, steps) - 1);
+    timer = setTimeout(tick, Math.max(0, started + nextAt - performance.now()));
+  }
+
+  function start() {
+    if (active) return;
+    Drag.clear(); clearDragStyles();
+    State.randomFill();
+    UI.renderAll();
+    cells = [...document.querySelectorAll('#seattbody td.seat:not(.seat-x):not(.seat-locked)')];
+    const fixed = new Set();
+    for (let r = 0; r < Data.ROWS; r++) for (let c = 0; c < Data.COLS; c++) {
+      const cell = State.getCell(r, c);
+      if (cell.locked && cell.name) fixed.add(cell.name);
+    }
+    names = Data.ALL_NAMES.filter(name => !fixed.has(name));
+    active = true;
+    if (!cells.length || names.length < 2 || matchMedia('(prefers-reduced-motion: reduce)').matches) { finish(); return; }
+    controls.forEach(el => { el.disabled = true; });
+    main.inert = true;
+    button.textContent = '섞는 중…';
+    document.getElementById('seat-status').textContent = '자리를 섞고 있습니다…';
+    document.getElementById('seat-area').setAttribute('aria-busy', 'true');
+    started = performance.now(); step = 0;
+    tick();
+  }
+
+  // 인쇄 단축키나 탭 전환에서도 미완성 화면을 남기지 않습니다.
+  window.addEventListener('beforeprint', finish);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) finish(); });
+  return { start, finish, isActive: () => active };
+})();
+
 (function initApp() {
-  document.getElementById('btn-random').addEventListener('click', () => { State.randomFill(); UI.renderAll(); });
+  document.getElementById('seat-columns').innerHTML = Data.COL_MAP.map(c => `<col class="${c === null ? 'aisle-col' : 'seat-col'}">`).join('');
+  document.getElementById('btn-random').addEventListener('click', Shuffle.start);
   document.getElementById('btn-unlock').addEventListener('click', () => { State.unlockAll(); UI.renderAll(); });
   document.getElementById('btn-reset').addEventListener('click', () => {
-    if (confirm('전체 초기화할까요?')) { State.reset(); UI.renderAll(); }
+    if (confirm('배치와 고정 상태를 모두 초기화할까요?')) { State.reset(); UI.renderAll(); }
   });
   document.getElementById('btn-print').addEventListener('click', () => window.print());
-  document.getElementById('btn-word').addEventListener('click', downloadWordFile);
-
+  document.getElementById('btn-pdf').addEventListener('click', async () => {
+    const button = document.getElementById('btn-pdf');
+    button.dataset.exporting = 'true';
+    button.disabled = true;
+    try { await downloadPdfFile(); }
+    catch (error) { notify(error.message || 'PDF 저장에 실패했습니다. 인쇄 버튼에서 PDF로 저장해주세요.'); }
+    finally { delete button.dataset.exporting; button.disabled = Shuffle.isActive(); }
+  });
+  document.getElementById('btn-word').addEventListener('click', async () => {
+    const button = document.getElementById('btn-word');
+    button.dataset.exporting = 'true';
+    button.disabled = true;
+    try { await downloadWordFile(); }
+    catch (error) { notify(error.message || 'Word 파일을 저장하지 못했습니다. 다시 시도해주세요.'); }
+    finally { delete button.dataset.exporting; button.disabled = Shuffle.isActive(); }
+  });
+  document.fonts.load('600 16pt SeatPrint', Data.ALL_NAMES.join('') + 'x칠 판').catch(() => {});
   State.reset();
   UI.renderAll();
 })();
