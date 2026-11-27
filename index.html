@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>자리 배치표</title>
+<title>자리 배치표 · Merry Christmas</title>
 <!-- docx.js CDN (브라우저용 Word 파일 생성 라이브러리) -->
 <script defer src="https://unpkg.com/docx@8.5.0/build/index.umd.js"></script>
 <!-- PDF/print font: Noto Sans KR, subset of the original font.
@@ -242,11 +242,201 @@ td.seat-drag-over { background: var(--accent-light); outline: 2px solid var(--ac
 }
 
 </style>
+<style id="christmas-theme">
+/* Christmas screen theme. Export and print styles retain the original layout. */
+.holiday-banner, .christmas-snow { display: none; }
+
+@media screen {
+  :root {
+    --bg: #102f29;
+    --card: #fffdf7;
+    --text: #283b33;
+    --muted: #6c7469;
+    --border: #dcdccf;
+    --accent: #84383e;
+    --accent-light: #f7ece6;
+    --locked-bg: #fcf0cc;
+    --locked-bdr: #ba9856;
+    --christmas-gold: #e7c583;
+  }
+  html { background: #102f29; }
+  body {
+    background:
+      radial-gradient(ellipse at 76% 0%, rgba(71, 119, 88, .26), transparent 48%),
+      radial-gradient(ellipse at 20% 100%, rgba(7, 22, 20, .45), transparent 60%),
+      #12392f;
+  }
+  .app-header {
+    position: relative; z-index: 2;
+    min-height: 76px; padding: 17px 26px;
+    background: #102e27;
+    border-bottom: 1px solid rgba(228, 194, 124, .27);
+    color: #faf4e3;
+  }
+  .app-header h1 { display: flex; align-items: center; gap: 11px; letter-spacing: -.4px; }
+  .brand-spark { width: 26px; height: 31px; color: var(--christmas-gold); flex-shrink: 0; }
+  .app-header button {
+    min-height: 36px; padding: 7px 13px;
+    background: #1c4035; border: 1px solid #52705a;
+    border-radius: 5px; color: #f4eedf;
+  }
+  .app-header button:hover { background: #2c5141; border-color: #c9ab71; }
+  .app-header button:active { background: #365b48; }
+  .app-header .btn-set + .btn-set { border-color: #49624c; }
+  #btn-random { background: #8b3941; border-color: #b37170; color: #fff9ed; }
+  #btn-random:hover { background: #a1454d; border-color: #d0a18c; }
+  button:focus-visible, [draggable]:focus-visible, td:focus-visible {
+    outline: 2px solid #b9872f; outline-offset: 3px;
+  }
+  .app-header button:focus-visible { outline-color: #f2d29a; }
+  .main { position: relative; z-index: 1; }
+  #name-pool {
+    width: 214px; background: #f7f5eb;
+    border-right: 1px solid #c9ceb8;
+  }
+  #pool-header { padding: 23px 18px 18px; border-bottom: 1px solid #dcded0; }
+  #pool-header h2 { color: #2b4a39; font-size: 14px; }
+  #pool-count { color: #67705e; }
+  #pool-hint { color: #707765; line-height: 1.75; font-size: 12px; }
+  #name-chips { gap: 7px; }
+  .name-chip {
+    padding: 8px 4px; border: 1px solid #d8ddca; border-radius: 4px;
+    background: #fffdf6; color: #344c3c; font-size: 13px;
+  }
+  .name-chip:hover { background: #e9eedf; border-color: #8c9e7b; }
+  #pool-dropzone.drag-over { background: #e9efdf; outline-color: #64835b; }
+  .pool-empty { color: #67705e; font-size: 13px; }
+  #seat-area { padding: 10px 30px 25px; background: transparent; }
+  .workspace { width: min(100%, 1000px); }
+  .holiday-banner {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; isolation: isolate; overflow: hidden;
+    width: min(100%, 1000px); min-height: 139px; margin: 0 auto 10px;
+    padding: 16px 20px 17px; text-align: center; color: var(--christmas-gold);
+  }
+  .holiday-banner::after {
+    content: ''; display: block; width: 74px; height: 1px; margin-top: 14px;
+    background: linear-gradient(90deg, transparent, #c1a66a, transparent);
+  }
+  .holiday-copy { position: relative; z-index: 1; }
+  .holiday-kicker {
+    margin: 0 0 1px; padding-left: .36em;
+    color: #efcf91; font: 500 12px/1.5 Georgia, 'Times New Roman', serif;
+    letter-spacing: .36em;
+  }
+  .holiday-title {
+    margin: 0; color: #f0d59d;
+    font: 400 clamp(34px, 3.7vw, 51px)/1.12 'Baskerville', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    letter-spacing: .075em;
+    text-shadow: 0 2px 22px rgba(225, 193, 125, .12);
+  }
+  .holiday-subtitle { margin: 9px 0 0; color: #c1cfb9; font-size: 12px; letter-spacing: .035em; }
+  .holiday-pine {
+    position: absolute; z-index: 0; top: 0; left: 0;
+    width: clamp(140px, 24%, 240px); height: 139px;
+    color: #5d8061; pointer-events: none;
+  }
+  .holiday-pine-right { left: auto; right: 0; transform: scaleX(-1); }
+  .holiday-lights {
+    position: absolute; inset: 0 0 auto; width: 100%; height: 29px;
+    z-index: 0; opacity: .83; pointer-events: none;
+  }
+  .workspace-header { margin-bottom: 13px; gap: 14px; }
+  .workspace-header h2 { color: #f5eedb; font-size: 14px; font-weight: 600; }
+  #seat-status { color: #c5d2bd; font-size: 12px; }
+  #seat-wrapper {
+    position: relative; padding: 22px; border: 1px solid #d2bd86;
+    border-radius: 9px; background: #fffdf6;
+    box-shadow: 0 15px 45px rgba(0, 15, 10, .2), 0 0 0 4px rgba(218, 194, 138, .065);
+  }
+  #seattable td.aisle { background: #fffdf6; }
+  #seattable td.seat { border-color: #c5ccba; color: #2e4435; }
+  #seattable td.seat-empty { background: #f4f5e9; }
+  #seattable td.seat-empty:hover { background: #e6ecda; }
+  #seattable td.seat-filled { background: #fffef9; }
+  #seattable td.seat-x { background: #e9ecdf; color: #8a9380; }
+  #seattable td.seat-locked { background: #fcf0cc; }
+  #seattable td.seat-drag-over { background: #f9e5d8; outline-color: #99514a; }
+  #seat-wrapper .chalkboard {
+    margin-top: 18px; padding: 10px; background: #234938;
+    border: 1px solid #ba9f65; border-radius: 3px;
+    box-shadow: inset 0 0 0 3px #2d503e;
+    color: #f3e7c7; letter-spacing: 5px;
+  }
+  .workspace-footer { color: #c2cdb8; font-size: 12px; }
+  .workspace-footer .legend::before { border-color: #dfbc71; background: #fcf0cc; }
+  .statusbar {
+    position: relative; z-index: 2;
+    background: #102e27; color: #bdcbb3;
+    border-top: 1px solid rgba(228, 194, 124, .23);
+    font-size: 12px;
+  }
+  #notification { background: #77373b; border-color: #d0aa72; color: #fff6e6; border-radius: 6px; }
+  .christmas-snow {
+    display: block; position: fixed; inset: 0; z-index: 0;
+    overflow: hidden; pointer-events: none; user-select: none;
+  }
+  .christmas-snow i {
+    position: absolute; top: -16px; left: var(--snow-x); width: var(--snow-size); height: var(--snow-size);
+    border-radius: 50%; background: #fff9e9; opacity: var(--snow-opacity);
+    animation: christmas-snowfall var(--snow-duration) var(--snow-delay) linear infinite;
+    will-change: transform;
+  }
+  .snow-paused .christmas-snow i { animation-play-state: paused; }
+  @keyframes christmas-snowfall {
+    from { transform: translate3d(0, -12px, 0); }
+    to { transform: translate3d(var(--snow-drift), calc(100vh + 32px), 0); }
+  }
+  @media (max-width: 1100px) {
+    .app-header { padding: 15px 20px; gap: 13px; }
+    #name-pool { width: 184px; }
+    #seat-area { padding: 10px 22px 22px; }
+    .holiday-pine { width: 175px; opacity: .8; }
+    .holiday-title { font-size: 39px; }
+  }
+  @media (max-width: 640px) {
+    .app-header { padding: 16px; gap: 15px; }
+    .app-header h1 { font-size: 17px; }
+    .brand-spark { width: 23px; height: 27px; }
+    .btn-group { gap: 8px 14px; }
+    .app-header button { min-height: 36px; padding: 7px 11px; font-size: 12px; }
+    .app-header .btn-set + .btn-set { padding-left: 0; border: 0; }
+    #name-pool { width: 100%; border-right: 0; border-bottom: 1px solid #d6dac6; }
+    #pool-header { padding: 15px 16px 12px; }
+    #pool-header h2 { margin-bottom: 5px; }
+    #pool-hint { margin-top: 8px; }
+    #pool-hint br { display: none; }
+    #name-chips { padding: 12px 16px; gap: 7px; }
+    .name-chip { font-size: 13px; }
+    #seat-area { padding: 8px 16px 23px; }
+    .holiday-banner { min-height: 132px; margin-bottom: 8px; padding: 18px 8px 14px; }
+    .holiday-title { font-size: clamp(29px, 8.7vw, 42px); letter-spacing: .045em; }
+    .holiday-kicker { font-size: 11px; }
+    .holiday-subtitle { font-size: 11px; letter-spacing: 0; }
+    .holiday-pine { width: 108px; height: 92px; opacity: .6; left: -30px; }
+    .holiday-pine-right { left: auto; right: -30px; }
+    .holiday-lights { opacity: .65; }
+    #seat-wrapper { padding: 18px; }
+    .workspace-footer { font-size: 11px; }
+    .statusbar { padding: 10px 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .christmas-snow { display: none; }
+    .christmas-snow i { animation: none; }
+  }
+}
+
+@media print {
+  .holiday-banner, .christmas-snow { display: none !important; }
+}
+
+</style>
 </head>
 <body>
+<div class="christmas-snow" id="christmas-snow" aria-hidden="true"></div>
 
 <header class="app-header">
-  <h1>자리 배치표</h1>
+  <h1><svg class="brand-spark" viewBox="0 0 28 34" aria-hidden="true"><path d="m14 1 1.6 4.5h4.8l-3.9 2.8 1.5 4.5-4-2.8-4 2.8 1.5-4.5-3.9-2.8h4.8z" fill="currentColor"/><path d="m14 12-8 9h4l-7 8h22l-7-8h4z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M14 29v4" stroke="currentColor" stroke-width="1.5"/></svg>자리 배치표</h1>
   <div class="btn-group">
     <div class="btn-set" role="group" aria-label="배치 편집">
       <button id="btn-random">랜덤 배치</button>
@@ -265,11 +455,57 @@ td.seat-drag-over { background: var(--accent-light); outline: 2px solid var(--ac
     <div id="pool-header">
       <h2>학생 명단</h2>
       <div id="pool-count" aria-live="polite"></div>
-      <div id="pool-hint">이름을 자리로 끌어 고정합니다.<br>명단으로 돌려놓으면 배정이 풀립니다.</div>
+      <div id="pool-hint">이름을 자리로 끌어 고정합니다.<br> 명단으로 돌려놓으면 배정이 풀립니다.</div>
     </div>
     <div id="pool-dropzone"><div id="name-chips"></div></div>
   </aside>
   <section id="seat-area" aria-label="좌석 편집">
+    <section class="holiday-banner" aria-label="MERRY CHRISTMAS">
+      <svg class="holiday-lights" viewBox="0 0 1000 34" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 2 Q125 37 250 4 Q375 37 500 4 Q625 37 750 4 Q875 37 1000 2" fill="none" stroke="#708464" stroke-width="1"/>
+        <g fill="#efd291" stroke="#b29d65" stroke-width=".5">
+          <ellipse cx="56" cy="18" rx="2.5" ry="4"/><ellipse cx="159" cy="20" rx="2.5" ry="4"/>
+          <ellipse cx="289" cy="16" rx="2.5" ry="4"/><ellipse cx="412" cy="21" rx="2.5" ry="4"/>
+          <ellipse cx="570" cy="21" rx="2.5" ry="4"/><ellipse cx="688" cy="19" rx="2.5" ry="4"/>
+          <ellipse cx="806" cy="18" rx="2.5" ry="4"/><ellipse cx="936" cy="19" rx="2.5" ry="4"/>
+        </g>
+      </svg>
+      <svg class="holiday-pine" viewBox="0 0 240 139" aria-hidden="true">
+        <defs>
+          <g id="christmas-pine-sprig" fill="none" stroke="currentColor" stroke-linecap="round">
+            <path d="M-12 2 Q50 15 155 81" stroke="#7a8056" stroke-width="1.8"/>
+            <path d="M12 7 11 35 M18 9 36 0 M25 11 28 43 M34 14 54 3 M40 17 49 53 M50 22 73 9 M58 26 67 65 M69 32 93 17 M78 37 86 76 M89 43 115 29 M98 49 108 88 M110 56 137 43 M120 62 129 99 M132 69 156 58 M142 75 151 109" stroke-width="1.5"/>
+            <path d="M7 5 4 26 M23 11 45 -1 M29 12 35 37 M46 20 65 4 M56 25 62 53 M76 36 98 22 M88 43 95 67 M106 53 129 39 M117 60 124 86 M138 73 159 64" stroke="#78916b" stroke-width="1"/>
+          </g>
+        </defs>
+        <use href="#christmas-pine-sprig"/>
+        <use href="#christmas-pine-sprig" transform="translate(5 -5) rotate(21) scale(.72)"/>
+        <path d="M69 34 V72" stroke="#c6ac71" stroke-width=".9"/>
+        <rect x="65.5" y="71" width="7" height="5" rx="1" fill="#c9ac6a"/>
+        <circle cx="69" cy="88" r="13" fill="#96434b" stroke="#c9877a" stroke-width=".8"/>
+        <path d="M63 78 Q57 86 62 94" fill="none" stroke="#cc8d83" stroke-width="1.8"/>
+        <path d="M172 8 V52" stroke="#c6ac71" stroke-width=".9"/>
+        <path d="m172 49 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#dec17b"/>
+        <g fill="#ad4b51"><circle cx="26" cy="23" r="3"/><circle cx="33" cy="26" r="3"/><circle cx="28" cy="31" r="3"/></g>
+      </svg>
+      <svg class="holiday-pine holiday-pine-right" viewBox="0 0 240 139" aria-hidden="true">
+        <use href="#christmas-pine-sprig"/>
+        <use href="#christmas-pine-sprig" transform="translate(5 -5) rotate(21) scale(.72)"/>
+        <path d="M69 34 V72" stroke="#c6ac71" stroke-width=".9"/>
+        <rect x="65.5" y="71" width="7" height="5" rx="1" fill="#c9ac6a"/>
+        <circle cx="69" cy="88" r="13" fill="#cfb576" stroke="#edd49c" stroke-width=".8"/>
+        <path d="M63 78 Q57 86 62 94" fill="none" stroke="#f3dfb0" stroke-width="1.8"/>
+        <path d="M172 8 V52" stroke="#c6ac71" stroke-width=".9"/>
+        <path d="m172 49 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="#dec17b"/>
+        <g fill="#ad4b51"><circle cx="26" cy="23" r="3"/><circle cx="33" cy="26" r="3"/><circle cx="28" cy="31" r="3"/></g>
+      </svg>
+      <div class="holiday-copy">
+        <p class="holiday-kicker" aria-hidden="true">MERRY</p>
+        <h2 class="holiday-title" aria-hidden="true">CHRISTMAS</h2>
+        <p class="holiday-subtitle">본과1학년 모두, 마지막 12월도 힘내봅시다!</p>
+      </div>
+    </section>
+
     <div class="workspace">
       <div class="workspace-header">
         <h2>강의실 좌석</h2>
@@ -931,6 +1167,23 @@ const Shuffle = (() => {
   document.fonts.load('600 16pt SeatPrint', Data.ALL_NAMES.join('') + 'x칠 판').catch(() => {});
   State.reset();
   UI.renderAll();
+})();
+</script>
+<script>
+/* Decorative snowfall has no dependency on seating data or export behavior. */
+(() => {
+  const field = document.getElementById('christmas-snow');
+  if (!field || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const snow = document.createDocumentFragment();
+  for (let i = 0; i < 36; i++) {
+    const flake = document.createElement('i');
+    flake.style.cssText = `--snow-x:${(i * 47.3) % 100}%;--snow-size:${2 + (i % 3)}px;--snow-opacity:${.16 + (i % 5) * .055};--snow-duration:${19 + (i % 7) * 3}s;--snow-delay:-${(i * 3.7) % 37}s;--snow-drift:${(i % 2 ? 1 : -1) * (18 + i % 38)}px`;
+    snow.appendChild(flake);
+  }
+  field.appendChild(snow);
+  document.addEventListener('visibilitychange', () => {
+    document.documentElement.classList.toggle('snow-paused', document.hidden);
+  });
 })();
 </script>
 </body>
